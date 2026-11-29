@@ -1,0 +1,41 @@
+[project]
+name = "safetytax"
+version = "0.1.0"
+description = "Measuring the Language-Dependent Computational Cost of LLM Safety"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "SafetyTax Contributors" },
+]
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scipy>=1.10.0",
+    "matplotlib>=3.7.0",
+    "torch>=2.1.0",
+    "transformers>=4.40.0",
+    "bitsandbytes>=0.44.0",
+    "huggingface_hub>=0.20.0",
+    "datasets>=2.14.0",
+    "codecarbon>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["safetytax*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,21 @@
+# Core runtime dependencies for SafetyTax
+# Install with: pip install -r requirements.txt
+
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+
+# HuggingFace / model stack
+torch>=2.1.0
+transformers>=4.40.0
+bitsandbytes>=0.44.0      # NF4 4-bit quantization (required for RTX 5060 / Blackwell)
+huggingface_hub>=0.20.0   # snapshot_download
+datasets>=2.14.0          # JailbreakBench / NASB dataset loading
+
+# Energy / emissions tracking
+codecarbon>=2.0.0
+
+# System requirement (not pip-installable):
+#   - NVIDIA GPU with nvidia-smi available on PATH
+#   - CUDA drivers installed
