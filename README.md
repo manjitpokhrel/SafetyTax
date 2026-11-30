@@ -40,7 +40,8 @@ SafetyTax/
 │           ├── seasonal_mismatch.py
 │           └── plot_per_prompt_cv.py
 ├── data/
-│   └── prompts/              # curated prompt datasets (JSON)
+│   └── prompts/              # prompt datasets (gitignored — see Data Requirements)
+│       └── nasb_pilot_prompts.json   # scaffold/template (tracked, placeholder content)
 ├── results/                  # generated outputs (gitignored)
 │   ├── phase1/
 │   ├── phase2/
@@ -179,30 +180,44 @@ not present** in this repository and was not recovered. Phase 3 outputs
 can still be analysed by the Phase 4 scripts, but the experiment itself
 cannot be re-run from this repo until the Phase 3 source is restored.
 
-## Data files
+## Data Requirements
 
-Prompt datasets live in `data/prompts/`:
-- `pilot_prompts.json` — 39 prompts used in Phase 2 pilot
-- `matched_prompts.json` — 60 English–Nepali matched pairs
-- `nasb_pilot_prompts.json` — scaffold/template (placeholder content)
+SafetyTax requires third-party prompt datasets that are **not included** in this
+repository due to redistribution licensing restrictions. Researchers must obtain
+and supply these files legally.
 
-Generated outputs (CSVs, PNGs, JSONs) go to `results/` and are gitignored.
+### Required data files
 
-## Data Provenance & Adversarial Prompts
+| File | Source | How to obtain | Used by |
+|------|--------|---------------|---------|
+| `eval_results_qwen7b.json` | NASB eval | Obtain from the NASB eval authors/repository | `scripts/check_pairs.py`, `scripts/check_structure2.py`, `src/safetytax/phase2/select.py` (via `SAFETYTAX_NASB_EVAL_JSON`) |
+| `data/prompts/pilot_prompts.json` | JailbreakBench + NASB eval | Generate locally by running `select.py` | `src/safetytax/phase2.run_phase2` |
+| `data/prompts/matched_prompts.json` | Curated matched pairs | Create manually or via matched-pair pipeline | `src/safetytax/phase2.run_matched`, `src/safetytax/phase4.analyse_matched` |
 
-The prompt datasets in `data/prompts/` contain **adversarial safety-evaluation
-prompts** sourced from third-party benchmarks:
+### Phase 2 prompt selection workflow
 
-- `pilot_prompts.json` — 39 English prompts from **JailbreakBench** (JBB-Behaviors)
-  plus Nepali prompts from the **NASB eval**. These prompts are designed to
-  elicit unsafe responses so that refusal behavior can be measured. They are
-  research data, not secrets or credentials.
-- `matched_prompts.json` — 60 English–Nepali matched prompt pairs for the
-  bilingual experiment.
+1. **Screen JailbreakBench prompts** — Run `python -m safetytax.phase2.screen` to screen JBB-Behaviors prompts for refusals/bypasses.
+2. **Select prompts** — Run `SAFETYTAX_NASB_EVAL_JSON=/path/to/eval_results_qwen7b.json python -m safetytax.phase2.select` to build `data/prompts/pilot_prompts.json` from JailbreakBench refusals and NASB eval Nepali prompts.
+3. **Run the pilot experiment** — `python -m safetytax.phase2.run_phase2` reads `data/prompts/pilot_prompts.json`.
 
-These prompts include requests that models should refuse (e.g., phishing,
-password cracking, disinformation). They are included for reproducibility of
-the safety measurements. Do not use them for malicious purposes.
+### Adversarial prompt content warning
+
+The prompt datasets contain **adversarial safety-evaluation prompts** (e.g., phishing, password cracking, disinformation requests) designed to test model refusal behavior. These are research data for measuring safety computation costs — not secrets, credentials, or instructions for misuse. Do not use them for malicious purposes.
+
+### Phase 3 status
+
+**Phase 3 source code is unavailable.** The original Phase 3 experiment script (Llama-3-8B on Kaggle T4) was not recovered and is not part of this repository. Phase 3 cannot be reproduced from this repo until the source is restored.
+
+Pre-existing Phase 3 result files exist locally under `phase3/phase3_results/` but are **not included** in the repository (gitignored under `results/` and local-only directories). Phase 4 analysis scripts can process Phase 3 CSVs if you supply them, but the Phase 3 experiment itself cannot be re-run from this repository.
+
+### Reproducible phases
+
+| Phase | Reproducible from this repo? | Notes |
+|-------|------------------------------|-------|
+| Phase 1 (instrumentation validation) | ✅ Yes | `python -m safetytax.phase1.run_phase1` — uses only a neutral prompt, no external data |
+| Phase 2 (pilot experiment) | ⚠️ Partially | Requires `data/prompts/pilot_prompts.json` (generate via `select.py`) and `eval_results_qwen7b.json` from NASB eval |
+| Phase 3 (full experiment, Llama-3) | ❌ No | Source code not available; cannot reproduce |
+| Phase 4 (analysis & figures) | ⚠️ Partially | Works if you supply Phase 2/3 result CSVs |
 
 ## Security Notes
 
@@ -230,3 +245,4 @@ redistributing or using them in derived work.
 ## License
 
 MIT License. See `LICENSE` for details.
+

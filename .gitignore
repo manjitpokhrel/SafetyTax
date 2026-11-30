@@ -134,6 +134,12 @@ phase1_results/
 phase2_results/
 phase3_results/
 
+# Prompt datasets contain third-party adversarial prompts (JailbreakBench, NASB).
+# Not redistributed — researchers must supply these legally.
+# Keep nasb_pilot_prompts.json tracked (placeholder template only).
+data/prompts/pilot_prompts.json
+data/prompts/matched_prompts.json
+
 # OS generated files
 .DS_Store
 .DS_Store?
