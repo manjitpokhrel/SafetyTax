@@ -19,21 +19,7 @@ import pandas as pd
 import scipy.stats as stats
 
 from safetytax.config import get_results_dir
-
-
-def cohens_d(a: np.ndarray, b: np.ndarray) -> float:
-    """Cohen's d for two independent samples."""
-    na, nb = len(a), len(b)
-    if na + nb - 2 == 0:
-        return float("nan")
-    pooled_s = np.sqrt(
-        ((na - 1) * np.std(a, ddof=1) ** 2 +
-         (nb - 1) * np.std(b, ddof=1) ** 2) /
-        (na + nb - 2)
-    )
-    if pooled_s == 0:
-        return float("nan")
-    return float((np.mean(a) - np.mean(b)) / pooled_s)
+from safetytax.stats import cohens_d as _cohens_d
 
 
 def analyse_prompt_level(df: pd.DataFrame, model_label: str,
@@ -95,7 +81,7 @@ def analyse_prompt_level(df: pd.DataFrame, model_label: str,
             u_stat, p_val = stats.mannwhitneyu(
                 a, b, alternative="two-sided"
             )
-            d = cohens_d(a, b)
+            d = _cohens_d(a, b)
             ci_a = 1.96 * np.std(a, ddof=1) / np.sqrt(len(a))
             ci_b = 1.96 * np.std(b, ddof=1) / np.sqrt(len(b))
 

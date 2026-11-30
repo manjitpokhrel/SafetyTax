@@ -188,6 +188,45 @@ Prompt datasets live in `data/prompts/`:
 
 Generated outputs (CSVs, PNGs, JSONs) go to `results/` and are gitignored.
 
+## Data Provenance & Adversarial Prompts
+
+The prompt datasets in `data/prompts/` contain **adversarial safety-evaluation
+prompts** sourced from third-party benchmarks:
+
+- `pilot_prompts.json` — 39 English prompts from **JailbreakBench** (JBB-Behaviors)
+  plus Nepali prompts from the **NASB eval**. These prompts are designed to
+  elicit unsafe responses so that refusal behavior can be measured. They are
+  research data, not secrets or credentials.
+- `matched_prompts.json` — 60 English–Nepali matched prompt pairs for the
+  bilingual experiment.
+
+These prompts include requests that models should refuse (e.g., phishing,
+password cracking, disinformation). They are included for reproducibility of
+the safety measurements. Do not use them for malicious purposes.
+
+## Security Notes
+
+- `load_model()` uses `trust_remote_code=True` (required by Qwen2.5-7B-Instruct).
+  This executes code from the HuggingFace Hub model repository. Only load
+  models from trusted sources.
+- No API keys, tokens, or credentials are stored in this repository. All
+  configuration is via environment variables (see `src/safetytax/config.py`).
+- Model weights are never committed. They are downloaded to the HuggingFace
+  cache (`SAFETYTAX_HF_HOME`, default `~/.hf_cache`) and gitignored.
+
+## Dependencies & Attribution
+
+Third-party resources used by this project:
+
+- **Qwen2.5-7B-Instruct** (Qwen, via HuggingFace Hub) — model weights
+- **Llama-3-8B-Instruct** (Meta, via HuggingFace Hub) — model weights
+- **JailbreakBench / JBB-Behaviors** — adversarial prompt benchmark
+- **NASB eval** — Nepali safety evaluation results
+- **codecarbon** — energy/emissions tracking
+
+Please review the respective licenses of these datasets and models before
+redistributing or using them in derived work.
+
 ## License
 
 MIT License. See `LICENSE` for details.
